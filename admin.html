@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — R les Républicains</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#CC2200;--rl:#E53A20;--bg:#0A0A0A;--p:#111;--p2:#161616;--b:#222;--b2:#2a2a2a;--wh:#fff;--gr:#888;--gr2:#444;--ok:#22c55e;--wa:#f59e0b;--er:#ef4444}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--wh);min-height:100vh;display:flex;flex-direction:column}
+
+/* LOGIN */
+#ls{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.lb{background:var(--p);border:1px solid var(--b);border-radius:20px;padding:48px 40px;max-width:400px;width:100%;text-align:center}
+.ll{width:64px;height:64px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'Bebas Neue',sans-serif;font-size:32px}
+.lb h1{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:6px}
+.lb>p{color:var(--gr);font-size:14px;margin-bottom:32px}
+.lb input{width:100%;background:#1a1a1a;border:1px solid var(--b2);border-radius:8px;padding:13px 16px;color:var(--wh);font-size:14px;font-family:'Inter',sans-serif;outline:none;margin-bottom:14px;transition:border-color .2s}
+.lb input:focus{border-color:var(--red)}
+#lbtn{width:100%;background:var(--red);color:var(--wh);border:none;border-radius:8px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s}
+#lbtn:hover{background:var(--rl)}
+.lerr{color:var(--er);font-size:13px;margin-top:12px;display:none}
+
+/* APP */
+#app{display:none;flex:1;flex-direction:column}
+.tb2{background:var(--p);border-bottom:1px solid var(--b);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;gap:12px}
+.tbl{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+#hbg{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px;flex-shrink:0}
+#hbg span{display:block;width:22px;height:2px;background:var(--wh);border-radius:2px;transition:all .3s}
+#hbg.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#hbg.open span:nth-child(2){opacity:0}
+#hbg.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.tlog{width:36px;height:36px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;flex-shrink:0}
+.tb2 h1{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb2 h1 span{color:var(--red)}
+.tbr{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.blv{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--ok);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px}
+#lgout{background:#1a1a1a;border:1px solid var(--b);color:var(--gr);padding:7px 12px;border-radius:6px;font-size:12px;cursor:pointer;transition:all .2s}
+#lgout:hover{border-color:var(--red);color:var(--wh)}
+.pvw{background:var(--red);color:var(--wh);border:none;padding:7px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+
+/* LAYOUT */
+.main{display:flex;flex:1;overflow:hidden;position:relative}
+.sb{width:220px;background:var(--p);border-right:1px solid var(--b);padding:14px 0;flex-shrink:0;height:calc(100vh - 60px);overflow-y:auto;position:sticky;top:60px;transition:left .3s}
+.sbov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:39;top:60px}
+.sbov.open{display:block}
+.sbl{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gr2);padding:10px 16px 4px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;transition:all .2s;font-size:13px;color:rgba(255,255,255,.6);border:none;background:none;width:100%;text-align:left}
+.ni:hover{background:#1a1a1a;color:var(--wh)}
+.ni.active{background:rgba(204,34,0,.12);color:var(--red);font-weight:600;border-left:3px solid var(--red)}
+.ni .ic{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.ct{flex:1;padding:24px;overflow-y:auto;height:calc(100vh - 60px)}
+.pg{display:none}.pg.active{display:block}
+
+/* PAGE HEADER */
+.ph{margin-bottom:22px}
+.ph h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px}
+.ph p{color:var(--gr);font-size:13px;margin-top:3px}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:22px}
+.sc2{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:16px 18px}
+.slb{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gr);margin-bottom:6px}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px;line-height:1}
+.ss{font-size:11px;color:var(--gr);margin-top:3px}
+.sc2.red .sv{color:var(--red)}.sc2.gn .sv{color:var(--ok)}
+
+/* SECTION CARD */
+.sc3{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:20px;margin-bottom:16px}
+.sc3h{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.sc3h h3{font-size:14px;font-weight:700}
+.sc3h p{font-size:12px;color:var(--gr);margin-top:2px}
+
+/* FORM */
+.fg{margin-bottom:14px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+label{display:block;font-size:11px;font-weight:700;color:rgba(255,255,255,.45);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase}
+input[type=text],input[type=email],input[type=number],input[type=url],input[type=password],textarea,select{width:100%;background:#1a1a1a;border:1px solid var(--b2);border-radius:7px;padding:10px 12px;color:var(--wh);font-size:13px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+textarea{resize:vertical;min-height:78px;line-height:1.6}
+select option{background:#1a1a1a}
+.cr{display:flex;align-items:center;gap:8px}
+.cr input[type=color]{width:42px;height:36px;padding:2px;border-radius:6px;cursor:pointer;flex-shrink:0;border:1px solid var(--b2);background:#1a1a1a}
+.cr input[type=text]{flex:1}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;border:none;font-family:'Inter',sans-serif}
+.br2{background:var(--red);color:var(--wh)}.br2:hover{background:var(--rl)}
+.bg2{background:#1a1a1a;border:1px solid var(--b);color:rgba(255,255,255,.7)}.bg2:hover{border-color:#555;color:var(--wh)}
+.bk2{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--ok)}
+.bd2{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--er)}.bd2:hover{background:rgba(239,68,68,.2)}
+.bsm{padding:5px 11px;font-size:12px}
+.brow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* SAVE BAR */
+.svb{background:rgba(204,34,0,.07);border:1px solid rgba(204,34,0,.2);border-radius:8px;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.svb p{font-size:12px;color:rgba(255,255,255,.6)}.svb strong{color:var(--red)}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--b)}
+th{text-align:left;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gr);padding:9px 12px}
+td{padding:10px 12px;font-size:13px;color:rgba(255,255,255,.8);vertical-align:middle;border-bottom:1px solid #181818}
+tbody tr:hover{background:#161616}
+.bdg{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.ok2{background:rgba(34,197,94,.1);color:var(--ok);border:1px solid rgba(34,197,94,.25)}
+.wa2{background:rgba(245,158,11,.1);color:var(--wa);border:1px solid rgba(245,158,11,.25)}
+.er2{background:rgba(239,68,68,.1);color:var(--er);border:1px solid rgba(239,68,68,.25)}
+
+/* ITEM LIST */
+.il{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ir{background:var(--p2);border:1px solid var(--b);border-radius:9px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.ih{color:var(--gr2);font-size:17px;padding-top:2px;flex-shrink:0}
+.ib{flex:1;display:flex;flex-direction:column;gap:6px}
+.ab{border:1.5px dashed var(--b2);background:transparent;border-radius:7px;padding:9px;color:var(--gr);font-size:13px;cursor:pointer;transition:all .2s;width:100%;font-family:'Inter',sans-serif}
+.ab:hover{border-color:var(--red);color:var(--red)}
+
+/* TOGGLE */
+.tor{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid #1a1a1a}
+.tor:last-child{border:none}
+.toi h4{font-size:14px;font-weight:600}
+.toi p{font-size:12px;color:var(--gr);margin-top:1px}
+.tog{position:relative;width:40px;height:22px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.sldr{position:absolute;cursor:pointer;inset:0;background:#2a2a2a;border-radius:22px;transition:.3s}
+.sldr:before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:var(--gr);border-radius:50%;transition:.3s}
+.tog input:checked+.sldr{background:var(--red)}
+.tog input:checked+.sldr:before{transform:translateX(18px);background:#fff}
+
+/* FILTERS */
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filt input,.filt select{background:#1a1a1a;border:1px solid var(--b2);border-radius:7px;padding:8px 11px;color:var(--wh);font-size:12px;outline:none;width:auto}
+.filt input:focus,.filt select:focus{border-color:var(--red)}
+
+/* CARD MINI */
+.cmi{border-radius:12px;padding:18px;position:relative;overflow:hidden;font-size:12px;color:#fff}
+.cmi::after{content:'R';position:absolute;right:-6px;bottom:-14px;font-family:'Bebas Neue',sans-serif;font-size:100px;color:rgba(0,0,0,.12);pointer-events:none;line-height:1}
+
+/* MODAL */
+.mbd{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;padding:20px}
+.mbd.open{display:flex}
+.mbx{background:#111;border:1px solid #222;border-radius:14px;padding:28px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto}
+.mhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.mhd h3{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px}
+#mclose{background:none;border:none;color:var(--gr);font-size:22px;cursor:pointer;line-height:1}
+
+/* TOAST */
+.tst{position:fixed;bottom:22px;right:22px;background:#1a1a1a;border:1px solid var(--b);color:var(--wh);padding:11px 16px;border-radius:9px;font-size:13px;font-weight:600;z-index:9999;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:300px}
+.tst.show{transform:none;opacity:1}
+.tst.ok{border-color:rgba(34,197,94,.4);color:var(--ok)}
+.tst.er{border-color:rgba(239,68,68,.4);color:var(--er)}
+
+/* PROGRAMME ADMIN */
+.paxe-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+
+/* RESPONSIVE */
+@media(max-width:860px){
+  #hbg{display:flex}
+  .tb2 h1{font-size:14px}
+  .blv{display:none}
+  .sb{position:fixed;left:-240px;top:60px;height:calc(100vh - 60px);z-index:40;width:220px}
+  .sb.open{left:0}
+  .ct{padding:16px;height:auto;overflow-y:visible}
+  .fr,.fr3{grid-template-columns:1fr}
+  .sg{grid-template-columns:1fr 1fr}
+  .svb{flex-direction:column;text-align:center}
+  table{font-size:12px}
+  th,td{padding:7px 9px}
+  .filt{flex-direction:column}
+  .filt input,.filt select{width:100%}
+  .tbr{gap:5px}
+  #lgout,.pvw{padding:6px 10px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lb">
+    <div class="ll">R</div>
+    <h1>ESPACE ADMIN</h1>
+    <p>R les Républicains — Panneau de gestion</p>
+    <input type="text" id="lu" placeholder="Identifiant">
+    <input type="password" id="lp" placeholder="Mot de passe">
+    <button id="lbtn">Se connecter →</button>
+    <div class="lerr" id="lerr">Identifiants incorrects</div>
+
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="tb2">
+    <div class="tbl">
+      <button id="hbg" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="tlog">R</div>
+      <h1><span>R</span> LES RÉPUBLICAINS — Admin</h1>
+    </div>
+    <div class="tbr">
+      <span class="blv">● EN LIGNE</span>
+      <a href="index.html" target="_blank" class="pvw">👁 Site</a>
+      <button id="lgout">Déconnexion</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sb" id="sidebar">
+      <div class="sbl">Tableau de bord</div>
+      <button class="ni active" data-page="dashboard"><span class="ic">📊</span>Aperçu</button>
+      <div class="sbl">Contenu du site</div>
+      <button class="ni" data-page="hero"><span class="ic">🏠</span>Page d'accueil</button>
+      <button class="ni" data-page="valeurs"><span class="ic">⚖️</span>Valeurs</button>
+      <button class="ni" data-page="programme"><span class="ic">📋</span>Programme</button>
+      <button class="ni" data-page="diaspora"><span class="ic">🌍</span>Diaspora</button>
+      <button class="ni" data-page="footer"><span class="ic">🔗</span>Pied de page</button>
+      <div class="sbl">Membres</div>
+      <button class="ni" data-page="membres"><span class="ic">👥</span>Liste membres</button>
+      <button class="ni" data-page="adhesion"><span class="ic">📝</span>Formulaire</button>
+      <button class="ni" data-page="carte"><span class="ic">🪪</span>Carte membre</button>
+      <div class="sbl">Paramètres</div>
+      <button class="ni" data-page="apparence"><span class="ic">🎨</span>Apparence</button>
+      <button class="ni" data-page="paiement"><span class="ic">💳</span>Paiement</button>
+      <button class="ni" data-page="securite"><span class="ic">🔐</span>Sécurité</button>
+    </div>
+    <div class="sbov" id="sbov"></div>
+
+    <div class="ct">
+
+      <!-- DASHBOARD -->
+      <div class="pg active" id="page-dashboard">
+        <div class="ph"><h2>Tableau de bord</h2><p>Vue d'ensemble du mouvement R les Républicains</p></div>
+        <div class="sg">
+          <div class="sc2 red"><div class="slb">Membres total</div><div class="sv" id="ds-tot">0</div><div class="ss">+124 ce mois</div></div>
+          <div class="sc2 gn"><div class="slb">Cotisations</div><div class="sv" id="ds-mo">0</div><div class="ss">FCFA collectés</div></div>
+          <div class="sc2"><div class="slb">Pays diaspora</div><div class="sv">38</div><div class="ss">pays représentés</div></div>
+          <div class="sc2"><div class="slb">En attente</div><div class="sv" id="ds-att">0</div><div class="ss">validations requises</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+          <div class="sc3">
+            <div class="sc3h"><div><h3>Derniers membres</h3><p>5 adhésions récentes</p></div><button class="btn bg2 bsm" data-page="membres">Voir tout →</button></div>
+            <div class="tw"><table><thead><tr><th>Nom</th><th>Région</th><th>Date</th><th>Statut</th></tr></thead><tbody id="dash-tb"></tbody></table></div>
+          </div>
+          <div class="sc3">
+            <div class="sc3h"><div><h3>Actions rapides</h3></div></div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <button class="btn bg2" data-page="hero" style="text-align:left">✏️ &nbsp;Modifier le slogan</button>
+              <button class="btn bg2" data-page="membres" style="text-align:left">👤 &nbsp;Gérer les membres</button>
+              <button class="btn bg2" data-page="programme" style="text-align:left">📋 &nbsp;Modifier le programme</button>
+              <button class="btn bg2" data-page="paiement" style="text-align:left">💳 &nbsp;Paramètres paiement</button>
+              <button class="btn bg2" id="btn-csv-dash" style="text-align:left">📥 &nbsp;Exporter CSV</button>
+              <a href="index.html" target="_blank" class="btn bg2" style="text-align:left;text-decoration:none">👁 &nbsp;Voir le site</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO -->
+      <div class="pg" id="page-hero">
+        <div class="ph"><h2>Page d'accueil</h2><p>Section hero et compteurs</p></div>
+        <div class="svb"><p>Modifications non sauvegardées — <strong>Publiez</strong> pour mettre à jour</p><button class="btn br2 bsm" id="sv-hero">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Section Héro</h3></div></div>
+          <div class="fg"><label>Ligne d'accroche</label><input type="text" id="h-flag"></div>
+          <div class="fr"><div class="fg"><label>Titre ligne 1</label><input type="text" id="h-t1"></div><div class="fg"><label>Titre ligne 2 (rouge)</label><input type="text" id="h-t2"></div></div>
+          <div class="fg"><label>Titre ligne 3</label><input type="text" id="h-t3"></div>
+          <div class="fg"><label>Sous-titre</label><textarea id="h-sub"></textarea></div>
+          <div class="fr"><div class="fg"><label>Bouton principal</label><input type="text" id="h-btn1"></div><div class="fg"><label>Bouton secondaire</label><input type="text" id="h-btn2"></div></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Compteurs</h3></div></div>
+          <div class="fr3"><div class="fg"><label>Membres</label><input type="number" id="c-mb"></div><div class="fg"><label>Régions</label><input type="number" id="c-rg"></div><div class="fg"><label>Pays diaspora</label><input type="number" id="c-di"></div></div>
+          <div class="fr"><div class="fg"><label>4e stat — valeur</label><input type="text" id="c-v4"></div><div class="fg"><label>4e stat — label</label><input type="text" id="c-l4"></div></div>
+        </div>
+      </div>
+
+      <!-- VALEURS -->
+      <div class="pg" id="page-valeurs">
+        <div class="ph"><h2>Section Valeurs</h2><p>Cartes de valeurs du mouvement</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-val">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="fr"><div class="fg"><label>Label</label><input type="text" id="ve-ey"></div><div class="fg"><label>Titre</label><input type="text" id="ve-ti"></div></div>
+          <div class="fg"><label>Description</label><textarea id="ve-de"></textarea></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Cartes de valeurs</h3></div></div>
+          <div class="il" id="val-list"></div>
+          <button class="ab" id="add-val">＋ Ajouter une valeur</button>
+        </div>
+      </div>
+
+      <!-- PROGRAMME -->
+      <div class="pg" id="page-programme">
+        <div class="ph"><h2>Programme Politique</h2><p>Gérez les axes — titre, mesures, chiffres clés, citation</p></div>
+        <div class="svb"><p>Modifications non sauvegardées — <strong>Publiez</strong> pour mettre à jour</p><button class="btn br2 bsm" id="sv-prog">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Accroche générale</h3></div></div>
+          <div class="fr"><div class="fg"><label>Tag (étiquette)</label><input type="text" id="pr-tag" placeholder="Notre Vision 2024–2029"></div><div class="fg"><label>Description intro</label><input type="text" id="pr-de" placeholder="Six axes stratégiques..."></div></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Axes du programme</h3><p>Cliquez sur un axe pour le modifier</p></div></div>
+          <div class="paxe-tabs" id="prog-axe-tabs"></div>
+          <div id="prog-axe-ed"></div>
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--b)">
+            <button class="ab" id="add-prog">＋ Ajouter un axe</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIASPORA -->
+      <div class="pg" id="page-diaspora">
+        <div class="ph"><h2>Section Diaspora</h2><p>Bandeau rouge</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-dias">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="fg"><label>Titre (\\n = retour à la ligne)</label><textarea id="di-ti" style="min-height:60px"></textarea></div>
+          <div class="fg"><label>Description</label><textarea id="di-de"></textarea></div>
+          <div class="fg"><label>Texte bouton</label><input type="text" id="di-bt"></div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="pg" id="page-footer">
+        <div class="ph"><h2>Pied de page</h2><p>Contact et réseaux sociaux</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-foot">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="fg"><label>Texte de présentation</label><textarea id="ft-de"></textarea></div>
+          <div class="fg"><label>Mention légale</label><input type="text" id="ft-le"></div>
+          <div class="fr"><div class="fg"><label>Email</label><input type="email" id="ft-em"></div><div class="fg"><label>Adresse siège</label><input type="text" id="ft-ad"></div></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Réseaux sociaux</h3></div></div>
+          <div class="fr"><div class="fg"><label>Facebook URL</label><input type="url" id="so-fb"></div><div class="fg"><label>Twitter / X URL</label><input type="url" id="so-tw"></div></div>
+          <div class="fr"><div class="fg"><label>YouTube URL</label><input type="url" id="so-yt"></div><div class="fg"><label>WhatsApp URL</label><input type="url" id="so-wa"></div></div>
+        </div>
+      </div>
+
+      <!-- MEMBRES -->
+      <div class="pg" id="page-membres">
+        <div class="ph"><h2>Gestion des Membres</h2><p>Liste complète des adhérents</p></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div class="filt">
+            <input type="text" id="srch" placeholder="🔍 Rechercher...">
+            <select id="fst"><option value="">Tous statuts</option><option value="actif">Actif</option><option value="en attente">En attente</option><option value="inactif">Inactif</option></select>
+            <select id="floc"><option value="">Toutes régions</option><option>Dakar</option><option>Thiès</option><option>Saint-Louis</option><option>Ziguinchor</option><option>France</option><option>Italie</option><option>USA</option></select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn bg2 bsm" id="btn-csv">📥 CSV</button>
+            <button class="btn br2 bsm" id="btn-add-m">＋ Ajouter</button>
+          </div>
+        </div>
+        <div class="sc3" style="padding:0;overflow:hidden">
+          <div class="tw"><table><thead><tr><th>N° Membre</th><th>Nom</th><th>Email</th><th>Région</th><th>Paiement</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="mtbody"></tbody></table></div>
+        </div>
+        <div id="mpgs" style="display:flex;justify-content:center;gap:6px;margin-top:14px"></div>
+      </div>
+
+      <!-- ADHESION -->
+      <div class="pg" id="page-adhesion">
+        <div class="ph"><h2>Formulaire d'adhésion</h2><p>Cotisation et modes de paiement</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-adh">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="fr"><div class="fg"><label>Montant annuel (FCFA)</label><input type="number" id="co-mo"></div><div class="fg"><label>Équivalent mensuel</label><input type="text" id="co-me"></div></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Modes de paiement</h3></div></div>
+          <div class="tor"><div class="toi"><h4>Orange Money</h4></div><label class="tog"><input type="checkbox" id="py-or"><span class="sldr"></span></label></div>
+          <div class="tor"><div class="toi"><h4>Wave</h4></div><label class="tog"><input type="checkbox" id="py-wa"><span class="sldr"></span></label></div>
+          <div class="tor"><div class="toi"><h4>Free Money</h4></div><label class="tog"><input type="checkbox" id="py-fr"><span class="sldr"></span></label></div>
+          <div class="tor"><div class="toi"><h4>Carte bancaire</h4></div><label class="tog"><input type="checkbox" id="py-ca"><span class="sldr"></span></label></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Avantages membres</h3></div></div>
+          <div class="il" id="av-list"></div>
+          <button class="ab" id="add-av">＋ Ajouter un avantage</button>
+        </div>
+      </div>
+
+      <!-- CARTE -->
+      <div class="pg" id="page-carte">
+        <div class="ph"><h2>Carte de Membre</h2><p>Personnalisation de la carte numérique</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-carte">💾 Publier</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+          <div>
+            <div class="sc3">
+              <div class="sc3h"><div><h3>Textes</h3></div></div>
+              <div class="fg"><label>Nom du mouvement</label><input type="text" id="ca-ti"></div>
+              <div class="fg"><label>Préfixe numéro</label><input type="text" id="ca-pr"></div>
+              <div class="fg"><label>Libellé statut</label><input type="text" id="ca-st"></div>
+              <div class="fg"><label>Date d'expiration</label><input type="text" id="ca-ex"></div>
+            </div>
+            <div class="sc3">
+              <div class="sc3h"><div><h3>Couleurs gradient</h3></div></div>
+              <div class="fg"><label>Gauche</label><div class="cr"><input type="color" id="ca-c1"><input type="text" id="ca-c1t"></div></div>
+              <div class="fg"><label>Centre</label><div class="cr"><input type="color" id="ca-c2"><input type="text" id="ca-c2t"></div></div>
+              <div class="fg"><label>Droite</label><div class="cr"><input type="color" id="ca-c3"><input type="text" id="ca-c3t"></div></div>
+            </div>
+          </div>
+          <div class="sc3">
+            <div class="sc3h"><div><h3>Aperçu</h3></div></div>
+            <div class="cmi" id="card-prev" style="background:linear-gradient(135deg,#A01800,#CC2200 60%,#FF6040)">
+              <div style="display:flex;justify-content:space-between;margin-bottom:20px"><div id="cp-ti" style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px">R LES RÉPUBLICAINS</div><div>🇸🇳</div></div>
+              <div style="font-size:15px;font-weight:800;margin-bottom:3px">Prénom NOM</div>
+              <div id="cp-id" style="font-size:10px;opacity:.7;letter-spacing:2px;margin-bottom:14px">N° MEMBRE · RLR-2025-47823</div>
+              <div style="height:1px;background:rgba(255,255,255,.2);margin-bottom:10px"></div>
+              <div style="display:flex;justify-content:space-between;font-size:10px">
+                <div><div style="font-size:8px;letter-spacing:1px;margin-bottom:2px;opacity:.6">VALIDE JUSQU'AU</div><strong id="cp-ex">31/12/2025</strong></div>
+                <div style="text-align:right"><div style="font-size:8px;letter-spacing:1px;margin-bottom:2px;opacity:.6">STATUT</div><strong id="cp-st">MEMBRE ACTIF</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPARENCE -->
+      <div class="pg" id="page-apparence">
+        <div class="ph"><h2>Apparence</h2><p>Couleurs, navigation et SEO</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-ap">💾 Publier</button></div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Couleurs</h3></div></div>
+          <div class="fr3">
+            <div class="fg"><label>Couleur principale</label><div class="cr"><input type="color" id="ap-c1"><input type="text" id="ap-c1t"></div></div>
+            <div class="fg"><label>Couleur foncée</label><div class="cr"><input type="color" id="ap-c2"><input type="text" id="ap-c2t"></div></div>
+            <div class="fg"><label>Fond principal</label><div class="cr"><input type="color" id="ap-c3"><input type="text" id="ap-c3t"></div></div>
+          </div>
+        </div>
+        <div class="sc3">
+          <div class="fr"><div class="fg"><label>Nom dans la nav</label><input type="text" id="ap-nn"></div><div class="fg"><label>Texte bouton CTA</label><input type="text" id="ap-nc"></div></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>SEO</h3></div></div>
+          <div class="fg"><label>Titre de page</label><input type="text" id="ap-st"></div>
+          <div class="fg"><label>Description meta</label><textarea id="ap-sd"></textarea></div>
+        </div>
+      </div>
+
+      <!-- PAIEMENT -->
+      <div class="pg" id="page-paiement">
+        <div class="ph"><h2>Configuration Paiement</h2><p>Passerelles et numéros</p></div>
+        <div class="svb"><p>Modifications non sauvegardées</p><button class="btn br2 bsm" id="sv-pay">💾 Publier</button></div>
+        <div class="sc3"><div class="sc3h"><div><h3>Orange Money</h3></div></div><div class="fr"><div class="fg"><label>Numéro</label><input type="text" id="pm-on" placeholder="+221 77 000 00 00"></div><div class="fg"><label>Nom bénéficiaire</label><input type="text" id="pm-ob"></div></div></div>
+        <div class="sc3"><div class="sc3h"><div><h3>Wave</h3></div></div><div class="fr"><div class="fg"><label>Numéro</label><input type="text" id="pm-wn" placeholder="+221 77 000 00 00"></div><div class="fg"><label>Lien de paiement</label><input type="url" id="pm-wl" placeholder="https://pay.wave.com/..."></div></div></div>
+        <div class="sc3"><div class="sc3h"><div><h3>Free Money</h3></div></div><div class="fg"><label>Numéro</label><input type="text" id="pm-fn" placeholder="+221 76 000 00 00"></div></div>
+        <div class="sc3"><div class="sc3h"><div><h3>Carte bancaire — API</h3></div></div><div class="fr"><div class="fg"><label>Clé publique</label><input type="text" id="pm-pk" placeholder="pk_live_..."></div><div class="fg"><label>Clé secrète</label><input type="password" id="pm-sk" placeholder="sk_live_..."></div></div><div class="fg"><label>Mode</label><select id="pm-md"><option value="test">Test (sandbox)</option><option value="live">Production (live)</option></select></div></div>
+      </div>
+
+      <!-- SECURITE -->
+      <div class="pg" id="page-securite">
+        <div class="ph"><h2>Sécurité</h2><p>Identifiants et données</p></div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Changer les identifiants</h3></div></div>
+          <div class="fg"><label>Identifiant</label><input type="text" id="sec-u"></div>
+          <div class="fg"><label>Nouveau mot de passe</label><input type="password" id="sec-p"></div>
+          <div class="fg"><label>Confirmer</label><input type="password" id="sec-p2"></div>
+          <div class="brow"><button class="btn br2" id="btn-chgpass">Mettre à jour</button></div>
+        </div>
+        <div class="sc3">
+          <div class="sc3h"><div><h3>Données</h3></div></div>
+          <div class="brow">
+            <button class="btn bg2" id="btn-expjson">📦 Backup JSON</button>
+            <button class="btn bd2" id="btn-reset">🗑 Réinitialiser</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /ct -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MODAL MEMBRE -->
+<div class="mbd" id="modal-m">
+  <div class="mbx">
+    <div class="mhd"><h3 id="m-title">Ajouter un membre</h3><button id="mclose">✕</button></div>
+    <div class="fr"><div class="fg"><label>Prénom *</label><input type="text" id="mf-pr"></div><div class="fg"><label>Nom *</label><input type="text" id="mf-no"></div></div>
+    <div class="fg"><label>Email *</label><input type="email" id="mf-em"></div>
+    <div class="fg"><label>Téléphone</label><input type="tel" id="mf-te"></div>
+    <div class="fr">
+      <div class="fg"><label>Localisation</label><select id="mf-lo"><option>Dakar</option><option>Thiès</option><option>Saint-Louis</option><option>Ziguinchor</option><option>Diourbel</option><option>Louga</option><option>Fatick</option><option>Kaolack</option><option>France</option><option>Italie</option><option>Espagne</option><option>USA</option><option>Gabon</option><option>Autre</option></select></div>
+      <div class="fg"><label>Statut</label><select id="mf-st"><option value="actif">Actif</option><option value="en attente">En attente</option><option value="inactif">Inactif</option></select></div>
+    </div>
+    <div class="fg"><label>Paiement</label><select id="mf-pa"><option>Orange Money</option><option>Wave</option><option>Free Money</option><option>Carte bancaire</option></select></div>
+    <div class="fg"><label>Profession</label><input type="text" id="mf-po"></div>
+    <input type="hidden" id="mf-id">
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="btn br2" id="btn-svm" style="flex:1">Enregistrer</button><button class="btn bg2" id="btn-canm">Annuler</button></div>
+  </div>
+</div>
+
+<div class="tst" id="tst"></div>
+
+<script>
+// ═══════ STORE ═══════
+const SK = 'rlr_admin_data';
+let D = {}, mPage = 0, progIdx = 0;
+const PP = 10;
+
+function getDefault() {
+  return {
+    creds: { user:'admin', pass:'republicains2025' },
+    hero: { flag:'🇸🇳 Mouvement Républicain Sénégalais', t1:'Pour un', t2:'Sénégal', t3:'Souverain', sub:"R les Républicains rassemble les citoyens qui croient en un Sénégal fort, juste et prospère — au pays comme dans la diaspora.", btn1:'Adhérer maintenant', btn2:'Notre programme' },
+    counters: { membres:12847, regions:14, diaspora:38, v4:'2024', l4:'Année de fondation' },
+    valeurs: {
+      eyebrow:'Ce en quoi nous croyons', title:'Nos Valeurs', desc:'R les Républicains est fondé sur des convictions claires.',
+      items:[
+        {icon:'🏛️',titre:'République',texte:"L'État de droit, la séparation des pouvoirs et les institutions fortes sont les piliers d'une démocratie durable."},
+        {icon:'⚖️',titre:'Justice',texte:"Une justice indépendante, équitable et accessible à tous les citoyens."},
+        {icon:'🌱',titre:'Développement',texte:"Une économie nationale diversifiée, créatrice d'emplois."},
+        {icon:'🤝',titre:'Unité',texte:"Un Sénégal uni dans sa diversité ethnique, religieuse et régionale."},
+        {icon:'🎓',titre:'Éducation',texte:"Investir massivement dans l'éducation et la formation professionnelle."},
+        {icon:'🌍',titre:'Souveraineté',texte:"Une politique étrangère souveraine défendant les intérêts du Sénégal."}
+      ]
+    },
+    programme: {
+      tag:'Notre Vision 2024–2029',
+      desc:"Six axes stratégiques pour bâtir un Sénégal souverain, juste et prospère.",
+      axes:[
+        {icon:'🏛️',cat:'Pilier fondamental',titre:'Institutions & Gouvernance',lead:"Refonder l'État républicain sur des bases solides.",mesures:[{icon:'⚖️',titre:'Réforme constitutionnelle',texte:"Révision de la Constitution pour renforcer l'indépendance des institutions."},{icon:'🔍',titre:'Transparence budgétaire',texte:"Publication mensuelle en ligne de l'exécution budgétaire."},{icon:'🏗️',titre:'Décentralisation réelle',texte:"Transfert effectif des compétences aux collectivités territoriales."},{icon:'🚫',titre:'Lutte anti-corruption',texte:"Parquet spécialisé anti-corruption indépendant."},{icon:'📋',titre:'Justice accessible',texte:"Réduction des délais de jugement à moins de 12 mois."},{icon:'🗳️',titre:'Démocratie participative',texte:"Référendum d'initiative citoyenne."}],stats:[{val:'0',label:'Tolérance corruption'},{val:'72h',label:'Délai max dossiers'},{val:'100%',label:'Marchés digitalisés'},{val:'14',label:'Régions renforcées'}],citation:"La République n'est pas un slogan — c'est un contrat entre l'État et chaque citoyen sénégalais."},
+        {icon:'📈',cat:'Moteur de développement',titre:'Économie & Emploi',lead:"Construire une économie sénégalaise forte et diversifiée.",mesures:[{icon:'🏭',titre:'Industrialisation locale',texte:"Développement de zones industrielles dans chaque région."},{icon:'🌱',titre:'Agriculture modernisée',texte:"Mécanisation des exploitations agricoles."},{icon:'💼',titre:'Soutien aux PME',texte:"Fonds de garantie étatique pour faciliter l'accès au crédit."},{icon:'⛽',titre:'Souveraineté pétrolière',texte:"Contrats équitables avec les majors pétrolières."},{icon:'🚢',titre:'Commerce international',texte:"Développement du port de Dakar comme hub logistique."},{icon:'🏦',titre:'Finance inclusive',texte:"Extension du réseau bancaire rural."}],stats:[{val:'500K',label:'Emplois à créer'},{val:'8%',label:'Croissance cible'},{val:'30%',label:'Budget industrie'},{val:'100%',label:'Revenus pétroliers'}],citation:"Un Sénégal qui travaille est un Sénégal qui avance."},
+        {icon:'🎓',cat:"Investissement d'avenir",titre:'Éducation & Santé',lead:"Garantir à chaque Sénégalais l'accès à une éducation de qualité.",mesures:[{icon:'📚',titre:'École gratuite',texte:"Suppression des frais de scolarité dans le public."},{icon:'🔬',titre:'Excellence académique',texte:"Réforme des programmes pour intégrer les sciences et le numérique."},{icon:'🛠️',titre:'Formation professionnelle',texte:"Développement massif de l'enseignement technique."},{icon:'🏥',titre:'Couverture médicale universelle',texte:"Extension de la CMU à 100% de la population."},{icon:'👶',titre:'Santé maternelle',texte:"Réduction de la mortalité maternelle."},{icon:'🧠',titre:'Santé mentale',texte:"Intégration dans les soins primaires."}],stats:[{val:'100%',label:'Scolarisation primaire'},{val:'40%',label:'Budget Édu+Santé'},{val:'2000',label:'Médecins formés'},{val:'0',label:'Frais scolaires'}],citation:"L'éducation n'est pas une dépense — c'est l'investissement le plus rentable pour une nation."},
+        {icon:'🛡️',cat:'Garantie de la paix',titre:'Sécurité & Paix Sociale',lead:"Assurer la sécurité de chaque citoyen sénégalais.",mesures:[{icon:'🕊️',titre:'Paix en Casamance',texte:"Dialogue inclusif pour mettre fin au conflit."},{icon:'🚔',titre:'Police de proximité',texte:"Déploiement dans les quartiers sensibles."},{icon:'⚖️',titre:'Justice pour tous',texte:"Lutte contre l'impunité des puissants."},{icon:'🌊',titre:'Sécurité maritime',texte:"Renforcement de la marine nationale."},{icon:'🤝',titre:'Cohésion sociale',texte:"Promotion du dialogue interreligieux."},{icon:'🛡️',titre:'Armée républicaine',texte:"Modernisation des équipements militaires."}],stats:[{val:'-40%',label:'Criminalité cible'},{val:'5000',label:'Agents recrutés'},{val:'100%',label:'Casernes rénovées'},{val:'Paix',label:'Objectif Casamance'}],citation:"La paix n'est pas l'absence de conflits — c'est la présence de la justice."},
+        {icon:'🌍',cat:'Force internationale',titre:'Diaspora & Influence',lead:"Faire de la diaspora sénégalaise un levier de développement.",mesures:[{icon:'🗳️',titre:'Représentation politique',texte:"Augmentation des sièges pour les Sénégalais de l'extérieur."},{icon:'💸',titre:'Optimisation des transferts',texte:"Réduction des frais à moins de 3%."},{icon:'🎓',titre:'Transfert de compétences',texte:"Programme Talents du Retour."},{icon:'🏗️',titre:'Investissement au Sénégal',texte:"Guichet unique pour les investisseurs diaspora."},{icon:'🤝',titre:'Protection consulaire',texte:"Renforcement des services consulaires."},{icon:'🌐',titre:'Influence diplomatique',texte:"Mobilisation comme relais d'influence culturelle."}],stats:[{val:'3M+',label:'Sénégalais extérieur'},{val:'38',label:'Pays représentés'},{val:'2,7Md',label:'Transferts USD/an'},{val:'1',label:'Ministère dédié'}],citation:"La diaspora n'est pas une perte — c'est notre ambassade permanente dans le monde."},
+        {icon:'💻',cat:'Sénégal du futur',titre:'Numérique & Innovation',lead:"Faire du Sénégal un hub numérique de l'Afrique de l'Ouest.",mesures:[{icon:'🌐',titre:'Internet pour tous',texte:"Extension de la 4G à 100% du territoire."},{icon:'🏛️',titre:'Administration digitale',texte:"Numérisation complète des services publics."},{icon:'🚀',titre:'Écosystème startup',texte:"3 technopôles à Dakar, Thiès et Saint-Louis."},{icon:'👨‍💻',titre:'Compétences numériques',texte:"10 000 développeurs formés par an."},{icon:'🔒',titre:'Cybersécurité nationale',texte:"Agence nationale de cybersécurité."},{icon:'💡',titre:'Innovation & recherche',texte:"Budget R&D à 2% du PIB."}],stats:[{val:'100%',label:'Services en ligne'},{val:'10K',label:'Développeurs/an'},{val:'4G',label:'Couverture nationale'},{val:'Hub',label:'Dakar Tech Capital'}],citation:"L'Afrique du futur sera numérique ou ne sera pas — le Sénégal sera en tête."}
+      ]
+    },
+    diaspora: { title:"La Diaspora,\nForce du Sénégal", desc:"Où que vous soyez dans le monde, vous pouvez rejoindre R les Républicains.", btn:"Rejoindre depuis l'étranger" },
+    footer: { desc:'Mouvement politique républicain pour un Sénégal souverain, juste et prospère.', legal:'© 2025 R les Républicains — Tous droits réservés 🇸🇳', email:'contact@r-republicains.sn', adresse:'Dakar, Sénégal', fb:'', tw:'', yt:'', wa:'' },
+    adhesion: { montant:12000, mensuel:'~1 000 FCFA / mois', avantages:['Carte numérique téléchargeable','Accès aux réunions & événements','Newsletter politique exclusive','Réseau de membres actifs'], payOr:true, payWa:true, payFr:true, payCa:true },
+    carte: { title:'R LES RÉPUBLICAINS', prefix:'RLR-2025-', statut:'MEMBRE ACTIF', expiry:'31/12/2025', c1:'#A01800', c2:'#CC2200', c3:'#FF6040' },
+    apparence: { c1:'#CC2200', c2:'#A01800', c3:'#0A0A0A', navName:'R LES RÉPUBLICAINS', navCta:'Rejoindre', seoTitle:'R les Républicains — Adhésion en ligne', seoDesc:"Rejoignez R les Républicains, mouvement politique citoyen pour un Sénégal fort, juste et prospère." },
+    paiement: { onNum:'', onBen:'', waNum:'', waLink:'', frNum:'', pk:'', sk:'', mode:'test' },
+    membres: [
+      {id:'RLR-2025-00001',prenom:'Ibrahima',nom:'DIALLO',email:'ibrahima@gmail.com',tel:'+221771234567',loc:'Dakar',statut:'actif',paiement:'Wave',profession:'Ingénieur',date:'2025-01-15'},
+      {id:'RLR-2025-00002',prenom:'Aminata',nom:'SY',email:'aminata@gmail.com',tel:'+221772345678',loc:'Thiès',statut:'actif',paiement:'Orange Money',profession:'Professeure',date:'2025-01-18'},
+      {id:'RLR-2025-00003',prenom:'Moussa',nom:'FALL',email:'moussa@gmail.com',tel:'+33612345678',loc:'France',statut:'actif',paiement:'Carte bancaire',profession:'Médecin',date:'2025-02-01'},
+      {id:'RLR-2025-00004',prenom:'Fatou',nom:'NDIAYE',email:'fatou@gmail.com',tel:'+221773456789',loc:'Saint-Louis',statut:'en attente',paiement:'Orange Money',profession:'Commerçante',date:'2025-02-10'},
+      {id:'RLR-2025-00005',prenom:'Omar',nom:'BA',email:'omar@gmail.com',tel:'+221774567890',loc:'Ziguinchor',statut:'actif',paiement:'Free Money',profession:'Agriculteur',date:'2025-02-14'}
+    ]
+  };
+}
+
+function ld() { try{ const s=localStorage.getItem(SK); D=s?JSON.parse(s):getDefault(); }catch(e){ D=getDefault(); } }
+function sd() { localStorage.setItem(SK,JSON.stringify(D)); }
+function gv(id){ const e=document.getElementById(id); return e?e.value:''; }
+function sv2(id,v){ const e=document.getElementById(id); if(e) e.value=v||''; }
+function gc(id){ const e=document.getElementById(id); return e?e.checked:false; }
+function sc2(id,v){ const e=document.getElementById(id); if(e) e.checked=!!v; }
+function scp(cid,tid,v){ sv2(cid,v); sv2(tid,v); }
+
+// ═══════ AUTH ═══════
+function doLogin(){
+  ld();
+  const u=gv('lu').trim(), p=gv('lp');
+  if(u===D.creds.user && p===D.creds.pass){
+    document.getElementById('ls').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initAll();
+  } else {
+    const e=document.getElementById('lerr'); e.style.display='block';
+    setTimeout(()=>e.style.display='none',3000);
+  }
+}
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('ls').style.display='flex';
+  sv2('lu',''); sv2('lp','');
+}
+
+// ═══════ INIT ═══════
+function initAll(){
+  // Hero
+  sv2('h-flag',D.hero.flag); sv2('h-t1',D.hero.t1); sv2('h-t2',D.hero.t2); sv2('h-t3',D.hero.t3);
+  sv2('h-sub',D.hero.sub); sv2('h-btn1',D.hero.btn1); sv2('h-btn2',D.hero.btn2);
+  // Counters
+  sv2('c-mb',D.counters.membres); sv2('c-rg',D.counters.regions); sv2('c-di',D.counters.diaspora);
+  sv2('c-v4',D.counters.v4); sv2('c-l4',D.counters.l4);
+  // Valeurs
+  sv2('ve-ey',D.valeurs.eyebrow); sv2('ve-ti',D.valeurs.title); sv2('ve-de',D.valeurs.desc);
+  renderVal();
+  // Programme
+  sv2('pr-tag',D.programme.tag||''); sv2('pr-de',D.programme.desc||'');
+  progIdx=0; renderProgAdmin();
+  // Diaspora
+  sv2('di-ti',D.diaspora.title); sv2('di-de',D.diaspora.desc); sv2('di-bt',D.diaspora.btn);
+  // Footer
+  sv2('ft-de',D.footer.desc); sv2('ft-le',D.footer.legal); sv2('ft-em',D.footer.email); sv2('ft-ad',D.footer.adresse);
+  sv2('so-fb',D.footer.fb); sv2('so-tw',D.footer.tw); sv2('so-yt',D.footer.yt); sv2('so-wa',D.footer.wa);
+  // Adhesion
+  sv2('co-mo',D.adhesion.montant); sv2('co-me',D.adhesion.mensuel);
+  sc2('py-or',D.adhesion.payOr); sc2('py-wa',D.adhesion.payWa); sc2('py-fr',D.adhesion.payFr); sc2('py-ca',D.adhesion.payCa);
+  renderAv();
+  // Carte
+  sv2('ca-ti',D.carte.title); sv2('ca-pr',D.carte.prefix); sv2('ca-st',D.carte.statut); sv2('ca-ex',D.carte.expiry);
+  scp('ca-c1','ca-c1t',D.carte.c1); scp('ca-c2','ca-c2t',D.carte.c2); scp('ca-c3','ca-c3t',D.carte.c3);
+  updateCardPrev();
+  // Apparence
+  scp('ap-c1','ap-c1t',D.apparence.c1); scp('ap-c2','ap-c2t',D.apparence.c2); scp('ap-c3','ap-c3t',D.apparence.c3);
+  sv2('ap-nn',D.apparence.navName); sv2('ap-nc',D.apparence.navCta); sv2('ap-st',D.apparence.seoTitle); sv2('ap-sd',D.apparence.seoDesc);
+  // Paiement
+  sv2('pm-on',D.paiement.onNum); sv2('pm-ob',D.paiement.onBen); sv2('pm-wn',D.paiement.waNum);
+  sv2('pm-wl',D.paiement.waLink); sv2('pm-fn',D.paiement.frNum); sv2('pm-pk',D.paiement.pk);
+  sv2('pm-sk',D.paiement.sk); sv2('pm-md',D.paiement.mode);
+  // Securite
+  sv2('sec-u',D.creds.user);
+  renderDash();
+}
+
+// ═══════ SAVE ALL ═══════
+function saveAll(msg){
+  D.hero={flag:gv('h-flag'),t1:gv('h-t1'),t2:gv('h-t2'),t3:gv('h-t3'),sub:gv('h-sub'),btn1:gv('h-btn1'),btn2:gv('h-btn2')};
+  D.counters={membres:+gv('c-mb'),regions:+gv('c-rg'),diaspora:+gv('c-di'),v4:gv('c-v4'),l4:gv('c-l4')};
+  D.valeurs.eyebrow=gv('ve-ey'); D.valeurs.title=gv('ve-ti'); D.valeurs.desc=gv('ve-de');
+  D.programme.tag=gv('pr-tag'); D.programme.desc=gv('pr-de');
+  D.diaspora={title:gv('di-ti'),desc:gv('di-de'),btn:gv('di-bt')};
+  D.footer={desc:gv('ft-de'),legal:gv('ft-le'),email:gv('ft-em'),adresse:gv('ft-ad'),fb:gv('so-fb'),tw:gv('so-tw'),yt:gv('so-yt'),wa:gv('so-wa')};
+  D.adhesion.montant=+gv('co-mo'); D.adhesion.mensuel=gv('co-me');
+  D.adhesion.payOr=gc('py-or'); D.adhesion.payWa=gc('py-wa'); D.adhesion.payFr=gc('py-fr'); D.adhesion.payCa=gc('py-ca');
+  const c1=document.getElementById('ca-c1'); const c2=document.getElementById('ca-c2'); const c3=document.getElementById('ca-c3');
+  D.carte={title:gv('ca-ti'),prefix:gv('ca-pr'),statut:gv('ca-st'),expiry:gv('ca-ex'),c1:gv('ca-c1t')||(c1?c1.value:'#A01800'),c2:gv('ca-c2t')||(c2?c2.value:'#CC2200'),c3:gv('ca-c3t')||(c3?c3.value:'#FF6040')};
+  D.apparence={c1:gv('ap-c1t'),c2:gv('ap-c2t'),c3:gv('ap-c3t'),navName:gv('ap-nn'),navCta:gv('ap-nc'),seoTitle:gv('ap-st'),seoDesc:gv('ap-sd')};
+  D.paiement={onNum:gv('pm-on'),onBen:gv('pm-ob'),waNum:gv('pm-wn'),waLink:gv('pm-wl'),frNum:gv('pm-fn'),pk:gv('pm-pk'),sk:gv('pm-sk'),mode:gv('pm-md')};
+  sd(); toast(msg||'✅ Sauvegardé','ok');
+}
+
+// ═══════ NAV ═══════
+function showPage(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg) pg.classList.add('active');
+  document.querySelectorAll('.ni[data-page="'+id+'"]').forEach(n=>n.classList.add('active'));
+  if(id==='membres') renderMembres();
+  if(id==='dashboard') renderDash();
+  if(id==='programme'){ progIdx=0; renderProgAdmin(); }
+  closeSidebar();
+}
+function closeSidebar(){
+  document.getElementById('hbg').classList.remove('open');
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sbov').classList.remove('open');
+}
+
+// ═══════ DASHBOARD ═══════
+function renderDash(){
+  const tot=D.membres.length, att=D.membres.filter(m=>m.statut==='en attente').length;
+  document.getElementById('ds-tot').textContent=tot.toLocaleString('fr-FR');
+  document.getElementById('ds-mo').textContent=((tot*D.adhesion.montant)/1000000).toFixed(1)+'M';
+  document.getElementById('ds-att').textContent=att;
+  document.getElementById('dash-tb').innerHTML=[...D.membres].reverse().slice(0,5).map(m=>
+    `<tr><td><strong>${m.prenom} ${m.nom}</strong></td><td>${m.loc}</td><td>${m.date}</td><td><span class="bdg ${stBdg(m.statut)}">${m.statut}</span></td></tr>`
+  ).join('');
+}
+
+// ═══════ VALEURS ═══════
+function renderVal(){
+  document.getElementById('val-list').innerHTML=(D.valeurs.items||[]).map((v,i)=>`
+    <div class="ir">
+      <div class="ih">⠿</div>
+      <div class="ib">
+        <div class="fr"><input type="text" placeholder="Icône" value="${v.icon||''}" data-vi="${i}" data-vf="icon"><input type="text" placeholder="Titre" value="${v.titre||''}" data-vi="${i}" data-vf="titre"></div>
+        <textarea placeholder="Description" data-vi="${i}" data-vf="texte" style="min-height:56px">${v.texte||''}</textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+        <button class="btn bg2 bsm" data-vmove="${i}" data-vdir="-1">↑</button>
+        <button class="btn bg2 bsm" data-vmove="${i}" data-vdir="1">↓</button>
+        <button class="btn bd2 bsm" data-vdel="${i}">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════ PROGRAMME ADMIN ═══════
+function renderProgAdmin(){
+  const axes=D.programme.axes||[];
+  const tabs=document.getElementById('prog-axe-tabs');
+  if(!tabs) return;
+  tabs.innerHTML=axes.map((a,i)=>
+    `<button class="btn ${i===progIdx?'br2':'bg2'} bsm" data-paxe="${i}">${a.icon||'📌'} ${(a.titre||'Axe').substring(0,16)}</button>`
+  ).join('');
+  const ed=document.getElementById('prog-axe-ed');
+  if(!ed) return;
+  if(!axes[progIdx]){ ed.innerHTML='<p style="color:var(--gr);padding:16px">Aucun axe. Cliquez sur + Ajouter un axe.</p>'; return; }
+  const a=axes[progIdx]; const idx=progIdx;
+  const sHtml=(a.stats||[]).map((s,si)=>`
+    <div style="background:#1a1a1a;border:1px solid var(--b2);border-radius:8px;padding:10px;position:relative">
+      <button class="btn bd2 bsm" style="position:absolute;top:5px;right:5px;padding:2px 7px;font-size:11px" data-psdel="${idx}-${si}">✕</button>
+      <div class="fg" style="margin-bottom:7px"><label>Valeur</label><input type="text" value="${s.val||''}" data-psi="${idx}" data-psj="${si}" data-psf="val"></div>
+      <div class="fg"><label>Label</label><input type="text" value="${s.label||''}" data-psi="${idx}" data-psj="${si}" data-psf="label"></div>
+    </div>`).join('');
+  const mHtml=(a.mesures||[]).map((m,mi)=>`
+    <div class="ir">
+      <div class="ih">⠿</div>
+      <div class="ib">
+        <div class="fr"><input type="text" placeholder="Icône" value="${m.icon||''}" data-pmi="${idx}" data-pmj="${mi}" data-pmf="icon" style="max-width:80px"><input type="text" placeholder="Titre" value="${m.titre||''}" data-pmi="${idx}" data-pmj="${mi}" data-pmf="titre"></div>
+        <textarea placeholder="Description" data-pmi="${idx}" data-pmj="${mi}" data-pmf="texte" style="min-height:56px">${m.texte||''}</textarea>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+        <button class="btn bg2 bsm" data-pmmove="${idx}-${mi}" data-pmdir="-1">↑</button>
+        <button class="btn bg2 bsm" data-pmmove="${idx}-${mi}" data-pmdir="1">↓</button>
+        <button class="btn bd2 bsm" data-pmdel="${idx}-${mi}">✕</button>
+      </div>
+    </div>`).join('');
+  ed.innerHTML=`
+  <div class="sc3">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h4 style="font-size:15px;font-weight:700">AXE ${idx+1} — ${a.titre||'Sans titre'}</h4>
+      <button class="btn bd2 bsm" data-pdel="${idx}">🗑 Supprimer</button>
+    </div>
+    <div class="fr"><div class="fg"><label>Icône emoji</label><input type="text" value="${a.icon||''}" data-pai="${idx}" data-paf="icon"></div><div class="fg"><label>Catégorie</label><input type="text" value="${a.cat||''}" data-pai="${idx}" data-paf="cat"></div></div>
+    <div class="fg"><label>Titre de l'axe</label><input type="text" value="${a.titre||''}" data-pai="${idx}" data-paf="titre"></div>
+    <div class="fg"><label>Accroche</label><textarea data-pai="${idx}" data-paf="lead" style="min-height:68px">${a.lead||''}</textarea></div>
+    <div class="fg"><label>Citation</label><textarea data-pai="${idx}" data-paf="citation" style="min-height:58px">${a.citation||''}</textarea></div>
+  </div>
+  <div class="sc3">
+    <h4 style="font-size:14px;font-weight:700;margin-bottom:12px">Chiffres clés (4 max)</h4>
+    <div class="fr3" style="margin-bottom:10px">${sHtml}</div>
+    ${(a.stats||[]).length<4?`<button class="ab" data-paddstat="${idx}">＋ Ajouter un chiffre clé</button>`:''}
+  </div>
+  <div class="sc3">
+    <h4 style="font-size:14px;font-weight:700;margin-bottom:12px">Mesures (6 max)</h4>
+    <div class="il">${mHtml}</div>
+    ${(a.mesures||[]).length<6?`<button class="ab" data-paddmesure="${idx}">＋ Ajouter une mesure</button>`:''}
+  </div>`;
+}
+
+// ═══════ AVANTAGES ═══════
+function renderAv(){
+  document.getElementById('av-list').innerHTML=(D.adhesion.avantages||[]).map((a,i)=>`
+    <div class="ir" style="padding:9px 12px">
+      <div class="ih">⠿</div>
+      <div class="ib"><input type="text" value="${a}" data-avi="${i}"></div>
+      <button class="btn bd2 bsm" data-avdel="${i}">✕</button>
+    </div>`).join('');
+}
+
+// ═══════ MEMBRES ═══════
+function renderMembres(){
+  const q=(gv('srch')||'').toLowerCase(), st=gv('fst'), loc=gv('floc');
+  const data=D.membres.filter(m=>{
+    const ok=!q||(m.nom+m.prenom+m.email+m.id).toLowerCase().includes(q);
+    return ok&&(!st||m.statut===st)&&(!loc||m.loc===loc);
+  });
+  const pages=Math.ceil(data.length/PP);
+  if(mPage>=pages) mPage=Math.max(0,pages-1);
+  const sl=data.slice(mPage*PP,(mPage+1)*PP);
+  document.getElementById('mtbody').innerHTML=sl.map(m=>`
+    <tr>
+      <td><code style="font-size:11px;color:var(--gr)">${m.id}</code></td>
+      <td><strong>${m.prenom} ${m.nom}</strong></td>
+      <td style="font-size:12px">${m.email}</td>
+      <td>${m.loc}</td>
+      <td style="font-size:12px">${m.paiement}</td>
+      <td style="font-size:12px">${m.date}</td>
+      <td><span class="bdg ${stBdg(m.statut)}">${m.statut}</span></td>
+      <td><div style="display:flex;gap:5px">
+        <button class="btn bg2 bsm" data-medit="${m.id}">✏️</button>
+        <button class="btn ${m.statut==='actif'?'bd2':'bk2'} bsm" data-mtog="${m.id}">${m.statut==='actif'?'❌':'✅'}</button>
+        <button class="btn bd2 bsm" data-mdel="${m.id}">🗑</button>
+      </div></td>
+    </tr>`).join('');
+  const pg=document.getElementById('mpgs'); pg.innerHTML='';
+  for(let i=0;i<pages;i++){
+    const b=document.createElement('button');
+    b.className='btn '+(i===mPage?'br2':'bg2')+' bsm';
+    b.textContent=i+1; b.dataset.mpg=i; pg.appendChild(b);
+  }
+}
+function stBdg(s){ return s==='actif'?'ok2':s==='en attente'?'wa2':'er2'; }
+function openModal(eid){
+  document.getElementById('modal-m').classList.add('open');
+  if(eid){
+    const m=D.membres.find(x=>x.id===eid); if(!m) return;
+    document.getElementById('m-title').textContent='Modifier le membre';
+    document.getElementById('mf-id').value=eid;
+    sv2('mf-pr',m.prenom); sv2('mf-no',m.nom); sv2('mf-em',m.email);
+    sv2('mf-te',m.tel); sv2('mf-lo',m.loc); sv2('mf-st',m.statut);
+    sv2('mf-pa',m.paiement); sv2('mf-po',m.profession||'');
+  } else {
+    document.getElementById('m-title').textContent='Ajouter un membre';
+    document.getElementById('mf-id').value='';
+    ['mf-pr','mf-no','mf-em','mf-te','mf-po'].forEach(f=>sv2(f,''));
+    sv2('mf-st','actif'); sv2('mf-lo','Dakar'); sv2('mf-pa','Orange Money');
+  }
+}
+function closeModal(){ document.getElementById('modal-m').classList.remove('open'); }
+function saveMember(){
+  const pr=gv('mf-pr').trim(),no=gv('mf-no').trim(),em=gv('mf-em').trim();
+  if(!pr||!no||!em){ toast('Prénom, nom et email requis','er'); return; }
+  const eid=document.getElementById('mf-id').value;
+  if(eid){
+    const m=D.membres.find(x=>x.id===eid);
+    if(m){ m.prenom=pr;m.nom=no;m.email=em;m.tel=gv('mf-te');m.loc=gv('mf-lo');m.statut=gv('mf-st');m.paiement=gv('mf-pa');m.profession=gv('mf-po'); }
+    toast('✅ Membre mis à jour','ok');
+  } else {
+    const nid='RLR-2025-'+String(D.membres.length+1).padStart(5,'0');
+    D.membres.push({id:nid,prenom:pr,nom:no,email:em,tel:gv('mf-te'),loc:gv('mf-lo'),statut:gv('mf-st'),paiement:gv('mf-pa'),profession:gv('mf-po'),date:new Date().toISOString().split('T')[0]});
+    toast('✅ Membre ajouté','ok');
+  }
+  sd(); closeModal(); renderMembres(); renderDash();
+}
+
+// ═══════ CARTE PREVIEW ═══════
+function updateCardPrev(){
+  const c1=document.getElementById('ca-c1'), c2=document.getElementById('ca-c2'), c3=document.getElementById('ca-c3');
+  const prev=document.getElementById('card-prev');
+  if(prev&&c1&&c2&&c3) prev.style.background=`linear-gradient(135deg,${c1.value},${c2.value} 60%,${c3.value})`;
+  const ti=document.getElementById('cp-ti'); if(ti) ti.textContent=gv('ca-ti');
+  const id2=document.getElementById('cp-id'); if(id2) id2.textContent='N° MEMBRE · '+gv('ca-pr')+'47823';
+  const st=document.getElementById('cp-st'); if(st) st.textContent=gv('ca-st');
+  const ex=document.getElementById('cp-ex'); if(ex) ex.textContent=gv('ca-ex');
+}
+
+// ═══════ EXPORT ═══════
+function exportCSV(){
+  const cols=['id','prenom','nom','email','tel','loc','statut','paiement','profession','date'];
+  const rows=[cols.join(','),...D.membres.map(m=>cols.map(c=>`"${(m[c]||'').toString().replace(/"/g,'""')}"`).join(','))];
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})); a.download='membres-rlr.csv'; a.click();
+  toast('📥 Export CSV téléchargé','ok');
+}
+function exportJSON(){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'})); a.download='backup-rlr.json'; a.click();
+  toast('📦 Backup téléchargé','ok');
+}
+function moveItem(arr,i,dir){ const ni=i+dir; if(ni<0||ni>=arr.length) return; [arr[i],arr[ni]]=[arr[ni],arr[i]]; }
+
+// ═══════ TOAST ═══════
+function toast(msg,type='ok'){
+  const t=document.getElementById('tst');
+  t.textContent=msg; t.className='tst '+type;
+  t.classList.add('show'); clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ═══════ EVENTS ═══════
+document.addEventListener('DOMContentLoaded', () => {
+  ld();
+
+  // LOGIN
+  document.getElementById('lbtn').addEventListener('click', doLogin);
+  ['lu','lp'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); }));
+
+  // LOGOUT
+  document.getElementById('lgout').addEventListener('click', doLogout);
+
+  // HAMBURGER
+  const hbg=document.getElementById('hbg'), sb=document.getElementById('sidebar'), ov=document.getElementById('sbov');
+  hbg.addEventListener('click',()=>{ hbg.classList.toggle('open'); sb.classList.toggle('open'); ov.classList.toggle('open'); });
+  ov.addEventListener('click', closeSidebar);
+
+  // SIDEBAR NAV
+  document.querySelectorAll('.ni[data-page]').forEach(btn => btn.addEventListener('click', ()=>showPage(btn.dataset.page)));
+
+  // SAVE BUTTONS
+  document.getElementById('sv-hero').addEventListener('click', ()=>saveAll('✅ Page d\'accueil publiée'));
+  document.getElementById('sv-val').addEventListener('click', ()=>saveAll('✅ Valeurs publiées'));
+  document.getElementById('sv-prog').addEventListener('click', ()=>saveAll('✅ Programme publié'));
+  document.getElementById('sv-dias').addEventListener('click', ()=>saveAll('✅ Diaspora publié'));
+  document.getElementById('sv-foot').addEventListener('click', ()=>saveAll('✅ Footer publié'));
+  document.getElementById('sv-adh').addEventListener('click', ()=>saveAll('✅ Formulaire mis à jour'));
+  document.getElementById('sv-carte').addEventListener('click', ()=>{ saveAll('✅ Carte mise à jour'); updateCardPrev(); });
+  document.getElementById('sv-ap').addEventListener('click', ()=>saveAll('✅ Apparence mise à jour'));
+  document.getElementById('sv-pay').addEventListener('click', ()=>saveAll('✅ Paiement configuré'));
+
+  // CSV / JSON / RESET
+  document.getElementById('btn-csv').addEventListener('click', exportCSV);
+  document.getElementById('btn-csv-dash').addEventListener('click', exportCSV);
+  document.getElementById('btn-expjson').addEventListener('click', exportJSON);
+  document.getElementById('btn-reset').addEventListener('click', ()=>{ if(!confirm('Réinitialiser toutes les données ?')) return; D=getDefault(); sd(); initAll(); toast('Données réinitialisées','ok'); });
+
+  // MEMBRES
+  document.getElementById('btn-add-m').addEventListener('click', ()=>openModal());
+  document.getElementById('btn-svm').addEventListener('click', saveMember);
+  document.getElementById('btn-canm').addEventListener('click', closeModal);
+  document.getElementById('mclose').addEventListener('click', closeModal);
+  document.getElementById('modal-m').addEventListener('click', e=>{ if(e.target===document.getElementById('modal-m')) closeModal(); });
+  document.getElementById('srch').addEventListener('input', renderMembres);
+  document.getElementById('fst').addEventListener('change', renderMembres);
+  document.getElementById('floc').addEventListener('change', renderMembres);
+
+  // SECURITE
+  document.getElementById('btn-chgpass').addEventListener('click', ()=>{
+    const u=gv('sec-u'), p=gv('sec-p'), p2=gv('sec-p2');
+    if(!u) return toast('Identifiant requis','er');
+    if(p&&p!==p2) return toast('Mots de passe différents','er');
+    D.creds.user=u; if(p) D.creds.pass=p; sd(); toast('✅ Identifiants mis à jour','ok');
+  });
+
+  // ADD ITEMS
+  document.getElementById('add-val').addEventListener('click', ()=>{ D.valeurs.items.push({icon:'⭐',titre:'Nouvelle valeur',texte:'Description ici'}); renderVal(); });
+  document.getElementById('add-prog').addEventListener('click', ()=>{
+    if(!D.programme.axes) D.programme.axes=[];
+    D.programme.axes.push({icon:'📌',cat:'Nouveau pilier',titre:'Nouvel axe',lead:'Description.',mesures:[],stats:[],citation:''});
+    progIdx=D.programme.axes.length-1; renderProgAdmin();
+  });
+  document.getElementById('add-av').addEventListener('click', ()=>{ D.adhesion.avantages.push('Nouvel avantage'); renderAv(); });
+
+  // CARTE COLORS
+  ['ca-c1','ca-c2','ca-c3'].forEach(id=>{
+    const el=document.getElementById(id), tid=id+'t';
+    if(el) el.addEventListener('input',()=>{ sv2(tid,el.value); updateCardPrev(); });
+  });
+  ['ca-c1t','ca-c2t','ca-c3t'].forEach(tid=>{
+    const el=document.getElementById(tid), cid=tid.replace('t','');
+    if(el) el.addEventListener('input',()=>{ if(/^#[0-9a-fA-F]{6}$/.test(el.value)) sv2(cid,el.value); updateCardPrev(); });
+  });
+  ['ca-ti','ca-pr','ca-st','ca-ex'].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener('input',updateCardPrev); });
+
+  // APPARENCE COLORS
+  ['ap-c1','ap-c2','ap-c3'].forEach(id=>{
+    const el=document.getElementById(id), tid=id+'t';
+    if(el) el.addEventListener('input',()=>sv2(tid,el.value));
+  });
+  ['ap-c1t','ap-c2t','ap-c3t'].forEach(tid=>{
+    const el=document.getElementById(tid), cid=tid.replace('t','');
+    if(el) el.addEventListener('input',()=>{ if(/^#[0-9a-fA-F]{6}$/.test(el.value)) sv2(cid,el.value); });
+  });
+
+  // EVENT DELEGATION — clicks
+  document.addEventListener('click', e=>{
+    const t=e.target;
+    // Sidebar nav
+age(t.dataset.page);
+    // Valeurs
+    if(t.dataset.vmove!==undefined){ moveItem(D.valeurs.items,+t.dataset.vmove,+t.dataset.vdir); renderVal(); }
+    if(t.dataset.vdel!==undefined){ D.valeurs.items.splice(+t.dataset.vdel,1); renderVal(); }
+    // Programme — tabs
+    if(t.dataset.paxe!==undefined){ progIdx=+t.dataset.paxe; renderProgAdmin(); }
+    if(t.dataset.pdel!==undefined){ if(confirm('Supprimer cet axe ?')){ D.programme.axes.splice(+t.dataset.pdel,1); progIdx=Math.max(0,progIdx-1); renderProgAdmin(); } }
+    if(t.dataset.paddstat!==undefined){ const ai=+t.dataset.paddstat; if(!D.programme.axes[ai].stats) D.programme.axes[ai].stats=[]; if(D.programme.axes[ai].stats.length<4){D.programme.axes[ai].stats.push({val:'0',label:'Label'}); renderProgAdmin();} }
+    if(t.dataset.psdel!==undefined){ const [ai,si]=t.dataset.psdel.split('-').map(Number); D.programme.axes[ai].stats.splice(si,1); renderProgAdmin(); }
+    if(t.dataset.paddmesure!==undefined){ const ai=+t.dataset.paddmesure; if(!D.programme.axes[ai].mesures) D.programme.axes[ai].mesures=[]; if(D.programme.axes[ai].mesures.length<6){D.programme.axes[ai].mesures.push({icon:'✅',titre:'Nouvelle mesure',texte:'Description.'}); renderProgAdmin();} }
+    if(t.dataset.pmdel!==undefined){ const [ai,mi]=t.dataset.pmdel.split('-').map(Number); D.programme.axes[ai].mesures.splice(mi,1); renderProgAdmin(); }
+    if(t.dataset.pmmove!==undefined){ const [ai,mi]=t.dataset.pmmove.split('-').map(Number); moveItem(D.programme.axes[ai].mesures,mi,+t.dataset.pmdir); renderProgAdmin(); }
+    if(t.dataset.avdel!==undefined){ D.adhesion.avantages.splice(+t.dataset.avdel,1); renderAv(); }
+    if(t.dataset.medit) openModal(t.dataset.medit);
+    if(t.dataset.mtog){ const m=D.membres.find(x=>x.id===t.dataset.mtog); if(m){m.statut=m.statut==='actif'?'inactif':'actif'; sd(); renderMembres(); renderDash(); toast('Statut mis à jour','ok');} }
+    if(t.dataset.mdel){ if(confirm('Supprimer ce membre ?')){ D.membres=D.membres.filter(x=>x.id!==t.dataset.mdel); sd(); renderMembres(); renderDash(); toast('Membre supprimé','ok'); } }
+    if(t.dataset.mpg!==undefined){ mPage=+t.dataset.mpg; renderMembres(); }
+  });
+
+  // EVENT DELEGATION — inputs
+  document.addEventListener('input', e=>{
+    const t=e.target;
+    if(t.dataset.vi!==undefined && t.dataset.vf) D.valeurs.items[+t.dataset.vi][t.dataset.vf]=t.value;
+    if(t.dataset.avi!==undefined) D.adhesion.avantages[+t.dataset.avi]=t.value;
+    if(t.dataset.pai!==undefined && t.dataset.paf) D.programme.axes[+t.dataset.pai][t.dataset.paf]=t.value;
+    if(t.dataset.psi!==undefined && t.dataset.psj!==undefined && t.dataset.psf) D.programme.axes[+t.dataset.psi].stats[+t.dataset.psj][t.dataset.psf]=t.value;
+    if(t.dataset.pmi!==undefined && t.dataset.pmj!==undefined && t.dataset.pmf) D.programme.axes[+t.dataset.pmi].mesures[+t.dataset.pmj][t.dataset.pmf]=t.value;
+  });
+});
+</script>
+</body>
+</html>
